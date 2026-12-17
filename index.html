@@ -1,0 +1,1728 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>wichu friend</title>
+    <style>
+        :root {
+            --bg-color: #3b3b3c;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --bar-bg: #cbd5e1;
+            --color-comida: #d9ffa0;
+            --color-energia: #c0d87d;
+            --color-alegria: #aebf8d;
+            --btn-bg: #ba8dac;
+            --btn-hover: #c597b9;
+            --btn-shadow: #8e6381;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-color) url('fondo.png') center/cover fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: max(3rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+            overflow-x: hidden;
+        }
+        .tamagotchi-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            margin-top: 2.2rem;
+            filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+        }
+        .keychain-ring {
+            position: absolute;
+            top: -76px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 5px solid #cbd5e1;
+            box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.9), 0 2px 4px rgba(0, 0, 0, 0.35);
+            z-index: 0;
+        }
+        .cloud-bump {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 45% 25%, #fff 0%, #f1f5f9 65%, #e2e8f0 100%);
+            box-shadow: inset 0 7px 12px rgba(255, 255, 255, 0.95);
+            z-index: 1;
+        }
+        .bump-left { width: 120px; height: 120px; top: -36px; left: 28px; }
+        .bump-center { width: 160px; height: 160px; top: -58px; left: 50%; transform: translateX(-50%); }
+        .bump-right { width: 120px; height: 120px; top: -36px; right: 28px; }
+        .tamagotchi-body {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(180deg, #f3f6fa 0%, #eef2f6 55%, #cbd5e1 100%);
+            padding: 1.6rem 2.3rem 2.2rem;
+            border-radius: 125px;
+            text-align: center;
+            box-shadow: inset 0 -18px 28px rgba(71, 85, 105, 0.35), inset 12px 0 18px rgba(255, 255, 255, 0.8), inset -12px 0 18px rgba(148, 163, 184, 0.3);
+        }
+        h1 {
+            color: #64748b;
+            margin: 0 0 1rem;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-shadow: 0 1px 0 #fff;
+        }
+        .tamagotchi-screen {
+            position: relative;
+            background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+            border-radius: 2rem;
+            padding: 0.9rem 1.25rem 1.1rem;
+            border: 5px solid #dce4ee;
+            box-shadow: inset 0 7px 15px rgba(30, 41, 59, 0.24), inset 0 -3px 8px rgba(255, 255, 255, 0.9), 0 3px 6px rgba(255, 255, 255, 0.85);
+            overflow: hidden;
+            min-height: 275px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .tamagotchi-screen::after {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -20%;
+            width: 140%;
+            height: 75%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
+            transform: rotate(-12deg);
+            pointer-events: none;
+        }
+        .oculto { display: none !important; }
+        .monedas-badge, .market-monedas-pill {
+            background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+            border: 1.5px solid #eab308;
+            color: #713f12;
+            font-weight: 800;
+            padding: 0.16rem 0.55rem;
+            border-radius: 999px;
+        }
+        .monedas-badge {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            font-size: 0.72rem;
+            box-shadow: 0 2px 5px rgba(113, 63, 18, 0.14);
+            z-index: 6;
+            user-select: none;
+        }
+        .market-monedas-pill { font-size: 0.74rem; }
+        .pet-stage {
+            position: relative;
+            display: inline-block;
+            margin: 1.75rem 0 0.75rem;
+            padding: 0 2.2rem;
+            transition: margin-top 0.2s ease;
+        }
+        .pet-stage.con-sombrero { margin-top: 2.35rem; }
+        .burbuja-dialogo {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            color: var(--text-main);
+            border: 2px solid #cbd5e1;
+            border-radius: 1rem;
+            padding: 0.28rem 0.75rem;
+            font-size: 0.76rem;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(30, 41, 59, 0.14);
+            z-index: 6;
+            pointer-events: none;
+            animation: flotar-burbuja 2s ease-in-out infinite;
+        }
+        .pet-stage.con-sombrero .burbuja-dialogo { top: -44px; }
+        .burbuja-dialogo::before, .burbuja-dialogo::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border-style: solid;
+        }
+        .burbuja-dialogo::before { bottom: -9px; border-width: 8px 7px 0; border-color: #cbd5e1 transparent transparent; }
+        .burbuja-dialogo::after { bottom: -6px; border-width: 7px 6px 0; border-color: #fff transparent transparent; }
+        @keyframes flotar-burbuja { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -4px); } }
+        .pet-avatar-box {
+            position: relative;
+            display: inline-block;
+            width: 130px;
+            animation: levitar 2.5s ease-in-out infinite;
+        }
+        .pet-image, .pet-hat, .carrusel-img, .clothes-pet-base, .clothes-hat-preview, .pet-hospital, .pet-hospital-hat, .pet-school, .pet-school-hat {
+            image-rendering: pixelated;
+            user-select: none;
+        }
+        .pet-image { width: 130px; height: auto; display: block; }
+        .pet-hat {
+            position: absolute;
+            bottom: 82%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 64px;
+            height: auto;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .cupcake-volador { position: absolute; font-size: 2.2rem; z-index: 7; pointer-events: none; }
+        .animar-comida { animation: tirar-comida 0.8s linear infinite; }
+        @keyframes tirar-comida {
+            0% { top: 20px; left: 10px; transform: scale(0.5) rotate(-20deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { top: 50px; left: 80px; transform: scale(1.1) rotate(15deg); opacity: 0; }
+        }
+        .animar-saltos { animation: tres-saltitos 0.4s ease-in-out 3 !important; }
+        @keyframes tres-saltitos { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+        .estrella, .nube { position: absolute; user-select: none; pointer-events: none; }
+        .estrella { animation: flotar-estrella 2.2s ease-in-out infinite; }
+        .estrella-1 { top: 2px; left: 8px; font-size: 1.3rem; }
+        .estrella-2 { top: 14px; right: 4px; font-size: 1.1rem; animation-delay: 0.7s; }
+        .estrella-3 { bottom: 6px; left: 12px; font-size: 1rem; animation-delay: 1.4s; }
+        .nube { animation: flotar-nube 3.4s ease-in-out infinite; }
+        .nube-1 { bottom: 2px; right: 4px; font-size: 1.4rem; animation-delay: 0.3s; }
+        .nube-2 { top: 34px; left: -2px; font-size: 1.2rem; animation-delay: 1.2s; }
+        .nube-3 { top: -4px; right: 26px; font-size: 1.1rem; animation-delay: 2s; }
+        @keyframes levitar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes flotar-estrella { 0%, 100% { transform: translateY(0) rotate(0); opacity: 0.75; } 50% { transform: translateY(-8px) rotate(12deg); opacity: 1; } }
+        @keyframes flotar-nube { 0%, 100% { transform: translate(0, 0); opacity: 0.85; } 50% { transform: translate(6px, -7px); opacity: 1; } }
+        .status-container { margin-bottom: 0.25rem; text-align: left; }
+        .status-item { margin-bottom: 0.75rem; }
+        .status-item:last-child { margin-bottom: 0; }
+        .status-header { display: flex; justify-content: space-between; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+        .bar-background, .barra-sanacion-bg {
+            width: 100%;
+            height: 11px;
+            background: var(--bar-bg);
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+        }
+        .bar-fill, .barra-sanacion-fill { height: 100%; border-radius: 999px; transition: width 0.15s linear; }
+        .bar-fill { width: 100%; }
+        .barra-sanacion-fill { width: 0%; background: linear-gradient(90deg, #86efac 0%, #22c55e 100%); }
+        #barra-comida { background: var(--color-comida); }
+        #barra-energia { background: var(--color-energia); }
+        #barra-alegria { background: var(--color-alegria); }
+        .menu-juegos { display: flex; flex-direction: column; gap: 0.65rem; padding: 0.4rem 0; z-index: 2; width: 100%; }
+        .menu-titulo { font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.2rem; }
+        .btn-opcion-juego {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            background: linear-gradient(180deg, #a5b4fc 0%, #818cf8 100%);
+            box-shadow: 0 4px 0 #6366f1;
+        }
+        .btn-opcion-juego:active { transform: translateY(3px); box-shadow: 0 1px 0 #6366f1; }
+        .btn-volver { margin-top: 0.25rem; padding: 0.5rem; font-size: 0.78rem; background: #94a3b8; box-shadow: 0 3px 0 #64748b; }
+        .btn-volver:active { transform: translateY(2px); box-shadow: 0 1px 0 #64748b; }
+        .market-header { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; }
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.45rem;
+            width: 100%;
+            max-height: 152px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0.1rem 0.2rem 0.1rem 0;
+        }
+        .market-grid::-webkit-scrollbar { width: 5px; }
+        .market-grid::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 999px; }
+        .market-grid::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+        .market-item {
+            background: #fff;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.85rem;
+            padding: 0.42rem 0.35rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.12rem;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #cbd5e1;
+            transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+        .market-item:hover { border-color: #818cf8; }
+        .market-item:active { transform: translateY(2px); box-shadow: none; }
+        .market-item.sin-fondos { opacity: 0.65; }
+        .market-item.bloqueado { background: #f1f5f9; opacity: 0.58; }
+        .market-emoji { font-size: 1.45rem; line-height: 1.1; }
+        .market-nombre { font-size: 0.74rem; font-weight: 800; color: var(--text-main); }
+        .market-bonus { font-size: 0.63rem; font-weight: 700; color: var(--text-muted); }
+        .market-precio { margin-top: 0.1rem; background: #fef9c3; border: 1px solid #facc15; color: #854d0e; font-size: 0.68rem; font-weight: 800; padding: 0.08rem 0.45rem; border-radius: 999px; }
+        .market-mensaje, .error-texto { font-size: 0.7rem; font-weight: 700; color: #e11d48; min-height: 0.9rem; margin: -0.15rem 0; }
+        .carrusel-contenedor { display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; width: 100%; margin: 0.1rem 0; }
+        .btn-carrusel {
+            flex: 0 0 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #a5b4fc 0%, #818cf8 100%);
+            box-shadow: 0 3px 0 #6366f1;
+        }
+        .btn-carrusel:active { transform: translateY(2px); box-shadow: 0 1px 0 #6366f1; }
+        .carrusel-tarjeta {
+            flex: 1;
+            background: #fff;
+            border: 2px solid #cbd5e1;
+            border-radius: 1.1rem;
+            padding: 0.65rem 0.5rem 0.45rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 5px rgba(30, 41, 59, 0.06);
+            min-height: 136px;
+        }
+        .carrusel-img { width: 82px; height: 82px; object-fit: contain; animation: levitar 2.5s ease-in-out infinite; }
+        .clothes-preview-box { position: relative; display: inline-block; width: 72px; margin-top: 0.5rem; animation: levitar 2.5s ease-in-out infinite; }
+        .clothes-pet-base { width: 72px; height: auto; display: block; }
+        .clothes-hat-preview { position: absolute; bottom: 82%; left: 50%; transform: translateX(-50%); width: 38px; height: auto; pointer-events: none; }
+        .carrusel-nombre { font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem; }
+        .clothes-estado-pill { margin-top: 0.15rem; font-size: 0.68rem; font-weight: 800; padding: 0.08rem 0.5rem; border-radius: 999px; background: #fef9c3; border: 1px solid #facc15; color: #854d0e; }
+        .clothes-estado-pill.comprado { background: #dcfce7; border-color: #4ade80; color: #166534; }
+        .carrusel-indicadores { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; align-items: center; margin: 0.05rem 0; }
+        .carrusel-dot { width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; transition: transform 0.2s ease, background-color 0.2s ease; }
+        .carrusel-dot.activo { background: #818cf8; transform: scale(1.3); }
+        .aviso-unico { font-size: 0.68rem; font-weight: 700; color: #b45309; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 0.6rem; padding: 0.2rem 0.45rem; width: 100%; }
+        .vista-nombre { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; z-index: 2; width: 100%; }
+        .nombre-subtitulo { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; margin: 0; }
+        .input-tamagotchi {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.85rem;
+            border: 2px solid #cbd5e1;
+            background: #fff;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-tamagotchi:focus { border-color: #ba8dac; box-shadow: 0 0 0 3px rgba(186, 141, 172, 0.25); }
+        .grupo-botones-nombre { display: flex; gap: 0.6rem; width: 100%; margin-top: 0.1rem; }
+        .btn-cancelar, .btn-aceptar, .btn-peligro, .btn-sanar { padding: 0.55rem 0.5rem; font-size: 0.78rem; }
+        .btn-cancelar { background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%); box-shadow: 0 4px 0 #64748b; }
+        .btn-cancelar:active { transform: translateY(3px); box-shadow: 0 1px 0 #64748b; }
+        .btn-aceptar { background: linear-gradient(180deg, #86efac 0%, #4ade80 100%); color: #14532d; box-shadow: 0 4px 0 #16a34a; }
+        .btn-aceptar:active { transform: translateY(3px); box-shadow: 0 1px 0 #16a34a; }
+        .btn-peligro { background: linear-gradient(180deg, #fda4af 0%, #f43f5e 100%); color: #fff; box-shadow: 0 4px 0 #be123c; }
+        .btn-peligro:active { transform: translateY(3px); box-shadow: 0 1px 0 #be123c; }
+        .btn-sanar {
+            background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+            color: #14532d;
+            box-shadow: 0 4px 0 #15803d;
+            font-size: 0.8rem;
+        }
+        .btn-sanar:active { transform: translateY(3px); box-shadow: 0 1px 0 #15803d; }
+        .certificado-card {
+            position: relative;
+            width: 100%;
+            background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 3px double #22c55e;
+            border-radius: 1rem;
+            padding: 0.65rem 0.75rem;
+            box-shadow: 0 6px 14px rgba(22, 163, 74, 0.16);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            z-index: 2;
+            animation: aparecer-certificado 0.55s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+        }
+        @keyframes aparecer-certificado {
+            0% { opacity: 0; transform: scale(0.65) translateY(18px) rotate(-3deg); }
+            70% { opacity: 1; transform: scale(1.03) translateY(-2px) rotate(1deg); }
+            100% { opacity: 1; transform: scale(1) translateY(0) rotate(0); }
+        }
+        .cert-encabezado { font-size: 0.74rem; font-weight: 900; letter-spacing: 0.06em; color: #166534; text-transform: uppercase; border-bottom: 1px dashed #22c55e; padding-bottom: 0.2rem; width: 100%; }
+        .cert-texto { font-size: 0.7rem; color: #14532d; margin: 0; line-height: 1.25; font-weight: 700; }
+        .cert-nombre-destacado { font-size: 1.02rem; font-weight: 900; color: #15803d; background: rgba(255, 255, 255, 0.75); padding: 0.15rem 0.75rem; border-radius: 999px; border: 1px solid #86efac; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cert-firma-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; margin-top: 0.1rem; }
+        .cert-firma-label { font-size: 0.67rem; font-weight: 700; color: #166534; }
+        .input-firma {
+            width: 88%;
+            border: none;
+            border-bottom: 2px solid #15803d;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 0.35rem 0.35rem 0 0;
+            padding: 0.22rem 0.4rem;
+            text-align: center;
+            font-family: 'Brush Script MT', 'Segoe Script', cursive, sans-serif;
+            font-size: 1rem;
+            color: #1e293b;
+            outline: none;
+        }
+        .input-firma::placeholder { font-family: 'Segoe UI', sans-serif; font-size: 0.68rem; font-style: italic; color: #16a34a; opacity: 0.7; }
+        .sello-autorizado {
+            position: absolute;
+            top: 26px;
+            right: 10px;
+            border: 2px solid #16a34a;
+            color: #15803d;
+            background: rgba(240, 253, 244, 0.92);
+            font-size: 0.62rem;
+            font-weight: 900;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.4rem;
+            transform: rotate(12deg);
+            pointer-events: none;
+            animation: estampar-sello 0.35s cubic-bezier(0.18, 1.4, 0.4, 1) forwards;
+            z-index: 3;
+        }
+        @keyframes estampar-sello { 0% { opacity: 0; transform: scale(2.2) rotate(22deg); } 100% { opacity: 1; transform: scale(1) rotate(12deg); } }
+        .cooldown-info { background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 0.85rem; padding: 0.55rem 0.65rem; font-size: 0.72rem; font-weight: 700; color: var(--text-main); width: 100%; line-height: 1.35; }
+        .cooldown-tiempo { display: block; color: #8e6381; font-size: 0.78rem; font-weight: 800; margin-top: 0.2rem; }
+        .hospital-bg, .school-bg {
+            width: 100%;
+            border-radius: 1rem;
+            border: 2px solid #cbd5e1;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .hospital-bg {
+            height: 120px;
+            background: #e0f2fe url('hospital.png') center/cover;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 8px;
+        }
+        .pet-hospital-wrapper { position: relative; width: 66px; animation: levitar 2.5s ease-in-out infinite; }
+        .pet-hospital { width: 66px; height: auto; display: block; }
+        .pet-hospital-hat, .pet-school-hat { position: absolute; bottom: 82%; left: 50%; transform: translateX(-50%); width: 34px; height: auto; pointer-events: none; }
+        .hospital-efecto-cura { position: absolute; top: 8px; right: 12px; font-size: 1.25rem; animation: flotar-estrella 1s ease-in-out infinite; pointer-events: none; }
+        .hospital-estado-texto { font-size: 0.71rem; font-weight: 700; color: var(--text-main); margin: 0; min-height: 0.95rem; }
+        .school-bg { height: 140px; background: #bae6fd url('escuelita.png') center/cover; margin-bottom: 0.5rem; }
+        .pet-school-wrapper { width: 65px; position: absolute; bottom: 10px; left: -80px; }
+        .pet-school { width: 65px; height: auto; display: block; }
+        .animar-caminar-centro { animation: caminar-centro 2s forwards linear; }
+        @keyframes caminar-centro {
+            0% { left: -80px; bottom: 10px; transform: rotate(-8deg); }
+            25% { left: calc(25% - 50px); bottom: 20px; transform: rotate(8deg); }
+            50% { left: calc(50% - 60px); bottom: 10px; transform: rotate(-8deg); }
+            75% { left: calc(50% - 45px); bottom: 20px; transform: rotate(8deg); }
+            100% { left: calc(50% - 32px); bottom: 10px; transform: rotate(0); }
+        }
+        .pantalla-juego { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; z-index: 2; width: 100%; }
+        .juego-hud { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 800; color: var(--text-main); gap: 0.25rem; }
+        .aviso-minijuego {
+            width: 100%;
+            background: #fef3c7;
+            border: 1.5px solid #f59e0b;
+            color: #b45309;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.28rem 0.5rem;
+            border-radius: 0.65rem;
+            text-align: center;
+            animation: parpadeo-aviso 1.1s ease-in-out infinite;
+        }
+        @keyframes parpadeo-aviso { 0%, 100% { transform: scale(1); background: #fef3c7; } 50% { transform: scale(1.02); background: #fde68a; } }
+        .btn-salir-juego { flex: none; padding: 0.25rem 0.55rem; font-size: 0.7rem; background: #94a3b8; box-shadow: 0 2px 0 #64748b; }
+        .btn-salir-juego:active { transform: translateY(2px); box-shadow: none; }
+        .contenedor-memoria, .contenedor-fooddrop { width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .contenedor-memoria { gap: 0.5rem; }
+        .contenedor-fooddrop { gap: 0.4rem; }
+        .memoria-estado { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); min-height: 1.1rem; }
+        .grid-colores { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; width: 100%; max-width: 215px; }
+        .color-pad {
+            height: 64px;
+            border-radius: 1rem;
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+            opacity: 0.75;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+            touch-action: manipulation;
+        }
+        .color-pad[data-color="0"] { background: #f472b6; }
+        .color-pad[data-color="1"] { background: #84cc16; }
+        .color-pad[data-color="2"] { background: #38bdf8; }
+        .color-pad[data-color="3"] { background: #facc15; }
+        .color-pad.iluminado { opacity: 1; transform: scale(1.06); filter: brightness(1.18); box-shadow: 0 0 16px rgba(255, 255, 255, 0.95), 0 4px 10px rgba(0, 0, 0, 0.2); }
+        .color-pad:active { transform: scale(0.95); }
+        #game-canvas {
+            max-width: 100%;
+            height: auto;
+            background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 75%, #fff 100%);
+            border: 2px solid #cbd5e1;
+            border-radius: 0.85rem;
+            display: block;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .controles-laterales { display: flex; gap: 0.75rem; justify-content: center; width: 100%; }
+        .btn-dir { padding: 0.45rem 0.9rem; font-size: 0.8rem; border-radius: 0.65rem; background: #94a3b8; box-shadow: 0 3px 0 #64748b; user-select: none; }
+        .btn-dir:active { transform: translateY(2px); box-shadow: 0 1px 0 #64748b; }
+        .actions { display: flex; gap: 0.55rem; justify-content: space-between; margin-top: 1.35rem; }
+        .actions-secundarias { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-top: 0.75rem; }
+        button {
+            flex: 1;
+            padding: 0.7rem 0.45rem;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(180deg, var(--btn-hover) 0%, var(--btn-bg) 100%);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--btn-shadow), 0 8px 12px rgba(30, 41, 59, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+            transition: filter 0.2s ease, transform 0.1s ease, box-shadow 0.1s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        #btn-alimentar, #btn-dormir, #btn-sanar, #btn-izq, #btn-der {
+            -webkit-touch-callout: none;
+            touch-action: none;
+        }
+        button:hover { filter: brightness(1.05); }
+        button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-shadow), 0 3px 5px rgba(30, 41, 59, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.35); }
+        .actions-secundarias button {
+            flex: 0 1 auto;
+            padding: 0.42rem 0.65rem;
+            font-size: 0.69rem;
+            box-shadow: 0 3px 0 var(--btn-shadow), 0 5px 8px rgba(30, 41, 59, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+        }
+        .actions-secundarias button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-shadow), 0 2px 4px rgba(30, 41, 59, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.35); }
+        .btn-reiniciar-sec {
+            background: linear-gradient(180deg, #fda4af 0%, #e11d48 100%);
+            box-shadow: 0 3px 0 #9f1239, 0 5px 8px rgba(30, 41, 59, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.45) !important;
+        }
+        .btn-reiniciar-sec:active { box-shadow: 0 1px 0 #9f1239, 0 2px 4px rgba(30, 41, 59, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.35) !important; }
+
+        /* Ajuste responsivo para celulares */
+        @media (max-width: 430px) {
+            body { padding: max(1.5rem, env(safe-area-inset-top)) 0.6rem max(1.2rem, env(safe-area-inset-bottom)); background-attachment: scroll; }
+            .tamagotchi-wrapper { max-width: 360px; margin-top: 3.1rem; }
+            .keychain-ring { top: -66px; }
+            .bump-left, .bump-right { width: 100px; height: 100px; top: -28px; }
+            .bump-left { left: 22px; }
+            .bump-right { right: 22px; }
+            .bump-center { width: 136px; height: 136px; top: -48px; }
+            .tamagotchi-body { padding: 1.25rem 1.15rem 1.6rem; border-radius: 76px; }
+            .tamagotchi-screen { min-height: 245px; padding: 0.75rem 0.85rem 0.9rem; border-radius: 1.65rem; }
+            .pet-stage { padding: 0 1.4rem; }
+            .pet-avatar-box, .pet-image { width: 112px; }
+            .pet-hat { width: 55px; }
+            .burbuja-dialogo { font-size: 0.7rem; padding: 0.24rem 0.6rem; width: max-content; max-width: 220px; white-space: normal; text-align: center; }
+            .juego-hud { font-size: 0.68rem; }
+            .input-tamagotchi, .input-firma { font-size: 16px; }
+            .actions { gap: 0.4rem; margin-top: 1.05rem; }
+            .actions button { font-size: 0.74rem; padding: 0.65rem 0.25rem; }
+            .actions-secundarias { gap: 0.35rem; margin-top: 0.6rem; }
+            .actions-secundarias button { font-size: 0.67rem; padding: 0.4rem 0.55rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tamagotchi-wrapper">
+        <div class="keychain-ring"></div>
+        <div class="cloud-bump bump-left"></div>
+        <div class="cloud-bump bump-center"></div>
+        <div class="cloud-bump bump-right"></div>
+
+        <div class="tamagotchi-body">
+            <h1 id="titulo-mascota">wichu friend</h1>
+
+            <div class="tamagotchi-screen">
+                <!-- Vista 1: Principal -->
+                <div id="vista-principal">
+                    <div class="monedas-badge">🪙 <span id="monedas-principal">0</span></div>
+                    <div id="pet-stage" class="pet-stage">
+                        <div id="burbuja-dialogo" class="burbuja-dialogo oculto"></div>
+                        <span class="estrella estrella-1">💫</span>
+                        <span class="estrella estrella-2">💫</span>
+                        <span class="estrella estrella-3">💫</span>
+                        <span class="nube nube-1">☁️</span>
+                        <span class="nube nube-2">☁️</span>
+                        <span class="nube nube-3">☁️</span>
+                        <span id="cupcake-volador" class="cupcake-volador oculto">🧁</span>
+                        <div id="pet-avatar-box" class="pet-avatar-box">
+                            <img id="mascota-sombrero" class="pet-hat oculto" src="" alt="Sombrero">
+                            <img id="mascota-emoji" class="pet-image" src="wichuu.png" alt="wichu friend">
+                        </div>
+                    </div>
+                    <div class="status-container">
+                        <div class="status-item">
+                            <div class="status-header"><span>Comida</span><span id="texto-comida">100%</span></div>
+                            <div class="bar-background"><div id="barra-comida" class="bar-fill"></div></div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-header"><span>Energía</span><span id="texto-energia">100%</span></div>
+                            <div class="bar-background"><div id="barra-energia" class="bar-fill"></div></div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-header"><span>Alegría</span><span id="texto-alegria">100%</span></div>
+                            <div class="bar-background"><div id="barra-alegria" class="bar-fill"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista 2: Menú Juegos -->
+                <div id="menu-juegos" class="menu-juegos oculto">
+                    <p class="menu-titulo">🎲 Elegí un juego</p>
+                    <button id="btn-juego-memoria" class="btn-opcion-juego">🎨 Memoria de Colores</button>
+                    <button id="btn-juego-cupcakes" class="btn-opcion-juego">🧁 Atrapa Cupcakes</button>
+                    <button id="btn-volver-menu" class="btn-volver">⬅ Volver</button>
+                </div>
+
+                <!-- Vista 3: Minijuegos -->
+                <div id="pantalla-juego" class="pantalla-juego oculto">
+                    <div class="juego-hud">
+                        <span id="juego-titulo">Juego</span>
+                        <span id="juego-puntaje">Pts: 0</span>
+                        <span id="juego-monedas">🪙 0</span>
+                        <button id="btn-salir-juego" class="btn-salir-juego">✖ Salir</button>
+                    </div>
+                    <div id="aviso-minijuego" class="aviso-minijuego oculto"></div>
+                    <div id="contenedor-memoria" class="contenedor-memoria oculto">
+                        <div id="memoria-estado" class="memoria-estado">Observá los colores...</div>
+                        <div class="grid-colores">
+                            <button type="button" class="color-pad" data-color="0" aria-label="Rosa"></button>
+                            <button type="button" class="color-pad" data-color="1" aria-label="Verde"></button>
+                            <button type="button" class="color-pad" data-color="2" aria-label="Celeste"></button>
+                            <button type="button" class="color-pad" data-color="3" aria-label="Amarillo"></button>
+                        </div>
+                    </div>
+                    <div id="contenedor-fooddrop" class="contenedor-fooddrop oculto">
+                        <canvas id="game-canvas" width="260" height="160"></canvas>
+                        <div class="controles-laterales">
+                            <button type="button" id="btn-izq" class="btn-dir">⬅ A / Izq</button>
+                            <button type="button" id="btn-der" class="btn-dir">Der / D ➡</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista 4: Poner Nombre -->
+                <div id="vista-poner-nombre" class="vista-nombre oculto">
+                    <p class="menu-titulo">✏️ Ponme un nombre</p>
+                    <p class="nombre-subtitulo">Podrás cambiarlo cada 7 días</p>
+                    <input type="text" id="input-nombre-mascota" class="input-tamagotchi" maxlength="16" placeholder="Escribí mi nombre...">
+                    <div id="error-nombre" class="error-texto"></div>
+                    <div class="grupo-botones-nombre">
+                        <button type="button" id="btn-cancelar-nombre" class="btn-cancelar">Cancelar</button>
+                        <button type="button" id="btn-aceptar-nombre" class="btn-aceptar">Aceptar</button>
+                    </div>
+                </div>
+
+                <!-- Vista 5: Certificado -->
+                <div id="vista-certificado" class="vista-nombre oculto">
+                    <div class="certificado-card">
+                        <div id="sello-autorizado" class="sello-autorizado oculto">AUTORIZADO</div>
+                        <div class="cert-encabezado">📜 Certificado Oficial</div>
+                        <p class="cert-texto">El nombre de tu próximo hijo será...</p>
+                        <div id="cert-nombre-mascota" class="cert-nombre-destacado">Wichu</div>
+                        <div class="cert-firma-box">
+                            <label for="input-firma-dueno" class="cert-firma-label">Autorizá firmando con tu nombre:</label>
+                            <input type="text" id="input-firma-dueno" class="input-firma" maxlength="20" placeholder="Tu firma aquí...">
+                        </div>
+                        <div id="error-firma" class="error-texto"></div>
+                        <div class="grupo-botones-nombre">
+                            <button type="button" id="btn-cancelar-certificado" class="btn-cancelar">Cancelar</button>
+                            <button type="button" id="btn-autorizar-certificado" class="btn-aceptar">✍️ Firmar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista 6: Espera Nombre -->
+                <div id="vista-nombre-espera" class="vista-nombre oculto">
+                    <p class="menu-titulo">⏳ Cambio de nombre</p>
+                    <div class="cooldown-info">
+                        Nombre actual: <strong id="espera-nombre-actual">wichu friend</strong><br>
+                        Autorizado por: <em id="espera-firma-actual">-</em>
+                        <span id="espera-tiempo-restante" class="cooldown-tiempo"></span>
+                    </div>
+                    <button type="button" id="btn-volver-espera" class="btn-volver" style="width:100%">⬅ Volver</button>
+                </div>
+
+                <!-- Vista 7: WICHU City -->
+                <div id="vista-wichu-city" class="vista-nombre oculto">
+                    <p class="menu-titulo">🏘️ WICHU City</p>
+                    <div class="menu-juegos" style="padding:0">
+                        <button type="button" id="btn-wichu-school" class="btn-opcion-juego">🏫 WICHU School</button>
+                        <button type="button" id="btn-wichu-hospital" class="btn-opcion-juego">🏥 WICHU Hospital</button>
+                        <button type="button" id="btn-wichu-shop" class="btn-opcion-juego">🏪 WICHU Shop</button>
+                    </div>
+                    <button type="button" id="btn-volver-city" class="btn-volver" style="width:100%">⬅ Volver</button>
+                </div>
+
+                <!-- Vista 8: WICHU School -->
+                <div id="vista-school" class="vista-nombre oculto">
+                    <p class="menu-titulo">🏫 WICHU School</p>
+                    <div class="school-bg">
+                        <div id="mascota-school-wrapper" class="pet-school-wrapper">
+                            <img id="sombrero-school" class="pet-school-hat oculto" src="" alt="Sombrero">
+                            <img id="mascota-school" class="pet-school" src="wichuu.png" alt="Mascota">
+                        </div>
+                    </div>
+                    <div id="menu-opciones-school" class="menu-juegos oculto" style="padding:0">
+                        <button type="button" id="btn-quiz-cultura" class="btn-opcion-juego">🌍 Cultura General</button>
+                        <button type="button" id="btn-quiz-mate" class="btn-opcion-juego">🧮 Test Matemáticas</button>
+                        <button type="button" id="btn-volver-de-school" class="btn-volver">⬅ Volver a la Ciudad</button>
+                    </div>
+                </div>
+
+                <!-- Vista 9: Quizzes -->
+                <div id="vista-quiz" class="pantalla-juego oculto">
+                    <div class="juego-hud">
+                        <span id="quiz-titulo">Quiz</span>
+                        <span id="quiz-puntaje">Pts: 0</span>
+                        <span id="quiz-monedas">🪙 0</span>
+                        <button id="btn-salir-quiz" class="btn-salir-juego">✖ Salir</button>
+                    </div>
+                    <div class="aviso-minijuego" style="margin-top:0.5rem;background:#f1f5f9;border-color:#cbd5e1;color:var(--text-main);animation:none;padding:0.85rem 0.5rem">
+                        <div id="quiz-pregunta" style="font-size:0.82rem;font-weight:800;text-align:center;line-height:1.3;min-height:2.4rem;display:flex;align-items:center;justify-content:center">¿Pregunta?</div>
+                    </div>
+                    <div id="quiz-opciones" style="display:flex;flex-direction:column;gap:0.45rem;width:100%;margin-top:0.4rem"></div>
+                </div>
+
+                <!-- Vista 10: WICHU Shop -->
+                <div id="vista-shop" class="vista-nombre oculto">
+                    <p class="menu-titulo">🏪 WICHU Shop</p>
+                    <div class="menu-juegos" style="padding:0">
+                        <button type="button" id="btn-wichu-market" class="btn-opcion-juego">🛒 WICHU Market</button>
+                        <button type="button" id="btn-wichu-clothes" class="btn-opcion-juego">🛍️ WICHU Clothes</button>
+                    </div>
+                    <button type="button" id="btn-volver-de-shop" class="btn-volver" style="width:100%">⬅ Volver a la Ciudad</button>
+                </div>
+
+                <!-- Vista 11: WICHU Friend -->
+                <div id="vista-wichu-friend" class="vista-nombre oculto">
+                    <p class="menu-titulo">💫 WICHU Friend</p>
+                    <div class="menu-juegos" style="padding:0">
+                        <button type="button" id="btn-nombre" class="btn-opcion-juego">✏️ Ponme nombre</button>
+                        <button type="button" id="btn-mi-apariencia" class="btn-opcion-juego">👗 Mi apariencia</button>
+                    </div>
+                    <button type="button" id="btn-volver-friend" class="btn-volver" style="width:100%">⬅ Volver</button>
+                </div>
+
+                <!-- Vista 12: Mi Apariencia (Elección única) -->
+                <div id="vista-apariencia" class="vista-nombre oculto">
+                    <p class="menu-titulo">👗 Elegí tu apariencia</p>
+                    <div id="apariencia-seleccion-box" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:0.45rem">
+                        <div class="carrusel-contenedor">
+                            <button type="button" id="btn-carrusel-prev" class="btn-carrusel" aria-label="Anterior">◀</button>
+                            <div class="carrusel-tarjeta">
+                                <img id="img-carrusel-preview" class="carrusel-img" src="wichuu.png" alt="Vista previa">
+                                <div id="nombre-carrusel-preview" class="carrusel-nombre">Wichu</div>
+                            </div>
+                            <button type="button" id="btn-carrusel-next" class="btn-carrusel" aria-label="Siguiente">▶</button>
+                        </div>
+                        <div id="carrusel-indicadores" class="carrusel-indicadores"></div>
+                        <div class="aviso-unico">⚠️ Solo podés elegir tu mascota una vez</div>
+                        <div class="grupo-botones-nombre">
+                            <button type="button" id="btn-cancelar-apariencia" class="btn-cancelar">Cancelar</button>
+                            <button type="button" id="btn-guardar-apariencia" class="btn-aceptar">Elegir</button>
+                        </div>
+                    </div>
+                    <div id="apariencia-bloqueada-box" class="oculto" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:0.5rem">
+                        <div class="carrusel-tarjeta" style="width:100%;min-height:125px">
+                            <img id="img-apariencia-fija" class="carrusel-img" src="wichuu.png" alt="Mascota elegida">
+                            <div id="nombre-apariencia-fija" class="carrusel-nombre">Wichu</div>
+                        </div>
+                        <div class="cooldown-info">
+                            🔒 Ya elegiste a tu compañero.<br>
+                            <span style="font-weight:600;color:var(--text-muted)">Para elegir otro, usá el botón Reiniciar.</span>
+                        </div>
+                        <button type="button" id="btn-volver-apariencia-fija" class="btn-volver" style="width:100%">⬅ Volver</button>
+                    </div>
+                </div>
+
+                <!-- Vista 13: WICHU Clothes -->
+                <div id="vista-clothes" class="vista-nombre oculto">
+                    <div class="market-header">
+                        <p class="menu-titulo" style="margin:0">🛍️ WICHU Clothes</p>
+                        <span class="market-monedas-pill">🪙 <span id="clothes-monedas">0</span></span>
+                    </div>
+                    <div class="carrusel-contenedor">
+                        <button type="button" id="btn-clothes-prev" class="btn-carrusel" aria-label="Anterior">◀</button>
+                        <div class="carrusel-tarjeta">
+                            <div class="clothes-preview-box">
+                                <img id="img-clothes-hat-preview" class="clothes-hat-preview oculto" src="" alt="Sombrero">
+                                <img id="img-clothes-pet-base" class="clothes-pet-base" src="wichuu.png" alt="Mascota">
+                            </div>
+                            <div id="nombre-clothes-preview" class="carrusel-nombre">Sin sombrero</div>
+                            <div id="estado-clothes-preview" class="clothes-estado-pill comprado">Gratis</div>
+                        </div>
+                        <button type="button" id="btn-clothes-next" class="btn-carrusel" aria-label="Siguiente">▶</button>
+                    </div>
+                    <div id="clothes-indicadores" class="carrusel-indicadores"></div>
+                    <div id="clothes-mensaje" class="error-texto"></div>
+                    <div class="grupo-botones-nombre">
+                        <button type="button" id="btn-cancelar-clothes" class="btn-cancelar">Cancelar</button>
+                        <button type="button" id="btn-guardar-clothes" class="btn-aceptar">Equipar</button>
+                    </div>
+                </div>
+
+                <!-- Vista 14: WICHU Market -->
+                <div id="vista-market" class="vista-nombre oculto">
+                    <div class="market-header">
+                        <p class="menu-titulo" style="margin:0">🛒 WICHU Market</p>
+                        <span class="market-monedas-pill">🪙 <span id="market-monedas">0</span></span>
+                    </div>
+                    <div id="market-grid" class="market-grid"></div>
+                    <div id="market-mensaje" class="market-mensaje"></div>
+                    <button type="button" id="btn-volver-de-market" class="btn-volver" style="width:100%;margin-top:0">⬅ Volver a la Tienda</button>
+                </div>
+
+                <!-- Vista 15: Reiniciar -->
+                <div id="vista-reiniciar" class="vista-nombre oculto">
+                    <p class="menu-titulo">⚠️ Reiniciar partida</p>
+                    <div class="cooldown-info">
+                        Se borrarán todos tus avances: monedas, nombre, mascota elegida, comidas y sombreros comprados.<br>
+                        <span class="cooldown-tiempo">¿Querés empezar de nuevo?</span>
+                    </div>
+                    <div class="grupo-botones-nombre">
+                        <button type="button" id="btn-cancelar-reinicio" class="btn-cancelar">Cancelar</button>
+                        <button type="button" id="btn-confirmar-reinicio" class="btn-peligro">🔄 Sí, reiniciar</button>
+                    </div>
+                </div>
+
+                <!-- Vista 16: WICHU Hospital -->
+                <div id="vista-hospital" class="vista-nombre oculto">
+                    <p class="menu-titulo" style="margin:0">🏥 WICHU Hospital</p>
+                    <div class="hospital-bg">
+                        <span id="hospital-efecto-cura" class="hospital-efecto-cura oculto">💚✨</span>
+                        <div class="pet-hospital-wrapper">
+                            <img id="sombrero-hospital" class="pet-hospital-hat oculto" src="" alt="Sombrero">
+                            <img id="mascota-hospital" class="pet-hospital" src="wichuu.png" alt="Mascota">
+                        </div>
+                    </div>
+                    <p id="hospital-estado-texto" class="hospital-estado-texto">Mantené apretado "Sanar 🤧" por 30s</p>
+                    <div class="barra-sanacion-bg"><div id="barra-sanacion-fill" class="barra-sanacion-fill"></div></div>
+                    <div class="grupo-botones-nombre">
+                        <button type="button" id="btn-volver-de-hospital" class="btn-cancelar">⬅ Volver</button>
+                        <button type="button" id="btn-sanar" class="btn-sanar">Sanar 🤧</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="btn-alimentar">🧁 Alimentar</button>
+                <button id="btn-jugar">🎲 Jugar</button>
+                <button id="btn-dormir">🌝 Dormir</button>
+            </div>
+            <div class="actions-secundarias">
+                <button id="btn-wichu-friend">💫 WICHU Friend</button>
+                <button id="btn-quiz">WICHU city 🏘️</button>
+                <button id="btn-reiniciar" class="btn-reiniciar-sec">🔄 Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Audio: Sonidos mágicos
+        let actx, melodiaIdx = 0;
+        const initAudio = () => { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); };
+        const playTono = (f1, f2, vol, d1, d2) => {
+            initAudio();
+            const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d1);
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d2);
+            o.connect(g); g.connect(actx.destination); o.start(); o.stop(t + d2 + 0.1);
+        };
+        const beepMagico = () => playTono(987.8, 1318.5, 0.12, 0.08, 0.25);
+        const melodiaMagica = () => {
+            const freqs = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+            playTono(freqs[Math.floor(melodiaIdx++ / 2) % freqs.length], null, 0.05, 0, 0.45);
+        };
+        document.addEventListener('pointerdown', e => { if (e.target.closest('button')) beepMagico(); });
+
+        const $ = id => document.getElementById(id);
+        const todasLasVistas = [
+            'vista-principal', 'menu-juegos', 'pantalla-juego', 'vista-poner-nombre',
+            'vista-certificado', 'vista-nombre-espera', 'vista-wichu-city', 'vista-school',
+            'vista-quiz', 'vista-shop', 'vista-wichu-friend', 'vista-apariencia',
+            'vista-clothes', 'vista-market', 'vista-reiniciar', 'vista-hospital'
+        ].map($);
+
+        const emojiComida = Array.from($('btn-alimentar').textContent.trim())[0] || '🧁';
+        const STORAGE_KEY = 'wichu_friend_progreso_v2';
+        const COOLDOWN_NOMBRE_MS = 7 * 24 * 60 * 60 * 1000;
+        const TIEMPO_ENFERMEDAD_MS = 5 * 60 * 60 * 1000;
+        const DURACION_SANACION_MS = 30 * 1000;
+        // Ritmo de desgaste (-1%): normal (45s/60s/90s) vs zona de juegos (comida 20s, alegría 60s, energía 40s)
+        const DESGASTE = { c: 45000, a: 60000, e: 90000 };
+        const DESGASTE_JUEGO = { c: 20000, a: 60000, e: 40000 };
+
+        const apariencias = [
+            { nombre: 'Wichu', archivo: 'wichuu.png', tipo: 'wichu' },
+            { nombre: 'Cheetie', archivo: 'cheetie.png', tipo: 'chita' },
+            { nombre: 'Baekko', archivo: 'baekko.png', tipo: 'tigre blanco' },
+            { nombre: 'Mocha Latte', archivo: 'mocha l.png', tipo: 'osito' },
+            { nombre: 'Oritokki', archivo: 'oritokki2.png', tipo: 'pato-conejo' },
+            { nombre: 'Hee Hee', archivo: 'heehee.png', tipo: 'bichito' }
+        ];
+
+        const sombreros = [
+            { nombre: 'Sin sombrero', archivo: null, precio: 0 },
+            { nombre: 'Plantita', archivo: 'plantita.png', precio: 75 },
+            { nombre: 'Num Nom', archivo: 'numnom.png', precio: 150 },
+            { nombre: 'Heladito', archivo: 'icecream.png', precio: 300 },
+            { nombre: 'Crema', archivo: 'cream.png', precio: 500 },
+            { nombre: 'Taiyaki', archivo: 'taiyakimikey.png', precio: 750 },
+            { nombre: 'Cookie Shopkings', archivo: 'cookie2.png', precio: 850 },
+            { nombre: '😎', archivo: 'Bebé roblox.png', precio: 1000 },
+            { nombre: 'Ratita', archivo: 'ratitapro.png', precio: 5000 }
+        ];
+
+        const alimentosMarket = [
+            { emoji: '🍓', nombre: 'Fresa', precio: 10, comida: 15, alegria: 5 },
+            { emoji: '🍰', nombre: 'Pastel', precio: 20, comida: 25, alegria: 8 },
+            { emoji: '🍫', nombre: 'Chocolate', precio: 35, comida: 35, alegria: 12 },
+            { emoji: '🍪', nombre: 'Galleta', precio: 50, comida: 45, alegria: 15 },
+            { emoji: '🍡', nombre: 'Dango', precio: 70, comida: 60, alegria: 20 },
+            { emoji: '🍨', nombre: 'Helado', precio: 95, comida: 75, alegria: 25 },
+            { emoji: '🍩', nombre: 'Dona', precio: 125, comida: 90, alegria: 30 },
+            { emoji: '🥟', nombre: 'Dumpling', precio: 160, comida: 100, alegria: 40 }
+        ];
+
+        const preguntasCultura = [
+            { q: "¿Entre qué años ocurrió la Segunda Guerra Mundial?", a: "1939 - 1945", falsas: ["1914 - 1918", "1945 - 1953"] },
+            { q: "¿Entre qué fechas se desarrolló la Primera Guerra Mundial?", a: "1914 - 1918", falsas: ["1939 - 1945", "1905 - 1910"] },
+            { q: "¿En qué año llegó Cristóbal Colón a América?", a: "1492", falsas: ["1510", "1453"] },
+            { q: "¿En qué año comenzó la Revolución Francesa?", a: "1789", falsas: ["1776", "1810"] },
+            { q: "¿En qué año llegó el ser humano a la Luna por primera vez?", a: "1969", falsas: ["1959", "1975"] },
+            { q: "¿En qué año cayó el Muro de Berlín?", a: "1989", falsas: ["1991", "1985"] },
+            { q: "¿Cuál es la capital de Argentina?", a: "Buenos Aires", falsas: ["Córdoba", "Montevideo"] },
+            { q: "¿Cuál es la capital de Japón?", a: "Tokio", falsas: ["Kioto", "Osaka"] },
+            { q: "¿Cuál es la capital de Francia?", a: "París", falsas: ["Lyon", "Marsella"] },
+            { q: "¿Cuál es la capital de Italia?", a: "Roma", falsas: ["Milán", "Venecia"] },
+            { q: "¿Cuál es la capital de Brasil?", a: "Brasilia", falsas: ["Río de Janeiro", "São Paulo"] },
+            { q: "¿Cuál es la capital de España?", a: "Madrid", falsas: ["Barcelona", "Sevilla"] },
+            { q: "¿Cuál es la capital de Alemania?", a: "Berlín", falsas: ["Múnich", "Hamburgo"] },
+            { q: "¿Cuál es la capital de Reino Unido?", a: "Londres", falsas: ["Mánchester", "Dublín"] },
+            { q: "¿Cuál es la capital de Canadá?", a: "Ottawa", falsas: ["Toronto", "Vancouver"] },
+            { q: "¿Cuál es la capital de Australia?", a: "Canberra", falsas: ["Sídney", "Melbourne"] },
+            { q: "¿Cuál es la capital de Corea del Sur?", a: "Seúl", falsas: ["Busan", "Incheon"] },
+            { q: "¿Cuál es la capital de Egipto?", a: "El Cairo", falsas: ["Alejandría", "Luxor"] },
+            { q: "¿Cuál es el planeta más grande del sistema solar?", a: "Júpiter", falsas: ["Marte", "Saturno"] },
+            { q: "¿Cuál es el océano más grande de la Tierra?", a: "Océano Pacífico", falsas: ["Océano Atlántico", "Océano Índico"] }
+        ];
+
+        let comida = 100, energia = 100, alegria = 100, monedas = 0;
+        let ultDesgaste = { c: Date.now(), a: Date.now(), e: Date.now() }, ritmoEnJuego = false;
+        let aparienciaActual = 'wichuu.png', aparienciaElegida = false, indiceCarrusel = 0;
+        let sombreroActual = null, sombrerosComprados = [], indiceClothes = 0;
+        let comidasDesbloqueadas = [0], datosCertificado = null;
+        let enfermo = false, ultimaCuracion = Date.now();
+        let indiceBurbuja = 0, mensajeForzado = null, timeoutMensaje = null;
+        let juegoActivo = null, animacionId = null, timersMemoria = [];
+        let intervaloAlimentar = null, intervaloDormir = null, intervaloSanar = null, inicioSanacion = null;
+
+        const enZonaJuegos = () => !$('menu-juegos').classList.contains('oculto') || !$('pantalla-juego').classList.contains('oculto');
+        const tasaDe = (k, enJuego = ritmoEnJuego) => enJuego ? DESGASTE_JUEGO[k] : DESGASTE[k];
+
+        function guardarProgreso() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    comida, energia, alegria, ultimaActualizacion: Date.now(), ultDesgaste, monedas,
+                    aparienciaArchivo: aparienciaActual, aparienciaElegida,
+                    certificado: datosCertificado, sombreroEquipado: sombreroActual,
+                    sombrerosComprados, comidasDesbloqueadas, enfermo, ultimaCuracion
+                }));
+            } catch (e) {}
+        }
+
+        function aplicarDesgaste(actualizar = true) {
+            const ahora = Date.now();
+            let cambio = false;
+            const bajar = (k, val) => {
+                const pasoMs = tasaDe(k);
+                if (ultDesgaste[k] > ahora) ultDesgaste[k] = ahora;
+                const pasos = Math.floor((ahora - ultDesgaste[k]) / pasoMs);
+                if (pasos > 0) {
+                    const res = Math.max(0, val - pasos);
+                    ultDesgaste[k] = res === 0 ? ahora : ultDesgaste[k] + pasos * pasoMs;
+                    if (res !== val) cambio = true;
+                    return res;
+                }
+                return val;
+            };
+            comida = bajar('c', comida);
+            alegria = bajar('a', alegria);
+            energia = bajar('e', energia);
+            if (cambio && actualizar) actualizarEstadoUI();
+            return cambio;
+        }
+
+        function cambiarRitmoDesgaste(nuevoEnJuego) {
+            if (nuevoEnJuego === ritmoEnJuego) return false;
+            const cambio = aplicarDesgaste(false);
+            const ahora = Date.now();
+            ['c', 'e'].forEach(k => {
+                const frac = Math.min(0.999, Math.max(0, (ahora - ultDesgaste[k]) / tasaDe(k, ritmoEnJuego)));
+                ultDesgaste[k] = ahora - Math.floor(frac * tasaDe(k, nuevoEnJuego));
+            });
+            ritmoEnJuego = nuevoEnJuego;
+            guardarProgreso();
+            return cambio;
+        }
+
+        function cargarProgreso() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return guardarProgreso();
+                const d = JSON.parse(raw);
+                comida = typeof d.comida === 'number' ? Math.max(0, Math.min(100, d.comida)) : 100;
+                energia = typeof d.energia === 'number' ? Math.max(0, Math.min(100, d.energia)) : 100;
+                alegria = typeof d.alegria === 'number' ? Math.max(0, Math.min(100, d.alegria)) : 100;
+
+                const base = typeof d.ultimaActualizacion === 'number' ? d.ultimaActualizacion : Date.now();
+                ultDesgaste = {
+                    c: typeof d.ultDesgaste?.c === 'number' ? d.ultDesgaste.c : base,
+                    a: typeof d.ultDesgaste?.a === 'number' ? d.ultDesgaste.a : base,
+                    e: typeof d.ultDesgaste?.e === 'number' ? d.ultDesgaste.e : base
+                };
+                aplicarDesgaste(false);
+
+                monedas = typeof d.monedas === 'number' ? Math.max(0, Math.floor(d.monedas)) : 0;
+                const ap = d.aparienciaArchivo === 'oritokki.png' ? 'oritokki2.png' : (d.aparienciaArchivo || 'wichuu.png');
+                aparienciaActual = apariencias.some(x => x.archivo === ap) ? ap : 'wichuu.png';
+                aparienciaElegida = Boolean(d.aparienciaElegida);
+                datosCertificado = d.certificado || null;
+                sombrerosComprados = Array.isArray(d.sombrerosComprados) ? d.sombrerosComprados.filter(a => sombreros.some(s => s.archivo === a)) : [];
+                sombreroActual = d.sombreroEquipado && sombrerosComprados.includes(d.sombreroEquipado) ? d.sombreroEquipado : null;
+                comidasDesbloqueadas = Array.isArray(d.comidasDesbloqueadas) && d.comidasDesbloqueadas.length ? d.comidasDesbloqueadas : [0];
+                enfermo = Boolean(d.enfermo);
+                ultimaCuracion = typeof d.ultimaCuracion === 'number' ? d.ultimaCuracion : Date.now();
+                if (!enfermo && Date.now() - ultimaCuracion >= TIEMPO_ENFERMEDAD_MS) enfermo = true;
+            } catch (e) {}
+        }
+
+        function actualizarMonedasUI() {
+            $('monedas-principal').textContent = monedas;
+            $('juego-monedas').textContent = `🪙 ${monedas}`;
+            $('quiz-monedas').textContent = `🪙 ${monedas}`;
+            $('market-monedas').textContent = monedas;
+            $('clothes-monedas').textContent = monedas;
+        }
+
+        function ganarMonedas(cant) {
+            monedas += cant;
+            actualizarMonedasUI();
+            guardarProgreso();
+        }
+
+        function aplicarApariencia(archivo) {
+            aparienciaActual = archivo;
+            ['mascota-emoji', 'mascota-school', 'mascota-hospital', 'img-clothes-pet-base'].forEach(id => $(id).src = archivo);
+        }
+
+        function aplicarSombrero(archivo) {
+            sombreroActual = archivo;
+            const hats = ['mascota-sombrero', 'sombrero-school', 'sombrero-hospital'].map($);
+            hats.forEach(img => {
+                img.src = archivo || '';
+                img.classList.toggle('oculto', !archivo);
+            });
+            $('pet-stage').classList.toggle('con-sombrero', Boolean(archivo));
+        }
+
+        function aplicarNombreGuardado() {
+            const nombre = datosCertificado?.nombreMascota || 'wichu friend';
+            $('titulo-mascota').textContent = nombre;
+            $('mascota-emoji').alt = nombre;
+        }
+
+        function saltarMascota(texto) {
+            const box = $('pet-avatar-box');
+            box.classList.add('animar-saltos');
+            forzarMensaje(texto, 3500);
+            setTimeout(() => box.classList.remove('animar-saltos'), 1200);
+        }
+
+        function renderDots(contenedor, total, activo) {
+            contenedor.innerHTML = Array.from({ length: total }, (_, i) =>
+                `<span class="carrusel-dot${i === activo ? ' activo' : ''}"></span>`
+            ).join('');
+        }
+
+        // ==========================================
+        // APARIENCIA (ELECCIÓN ÚNICA)
+        // ==========================================
+        function actualizarCarruselApariencia() {
+            const op = apariencias[indiceCarrusel];
+            $('img-carrusel-preview').src = op.archivo;
+            $('img-carrusel-preview').alt = op.nombre;
+            $('nombre-carrusel-preview').textContent = op.nombre;
+            renderDots($('carrusel-indicadores'), apariencias.length, indiceCarrusel);
+        }
+
+        $('btn-mi-apariencia').onclick = () => {
+            $('apariencia-seleccion-box').classList.toggle('oculto', aparienciaElegida);
+            $('apariencia-bloqueada-box').classList.toggle('oculto', !aparienciaElegida);
+            if (aparienciaElegida) {
+                const fija = apariencias.find(x => x.archivo === aparienciaActual) || apariencias[0];
+                $('img-apariencia-fija').src = fija.archivo;
+                $('nombre-apariencia-fija').textContent = fija.nombre;
+            } else {
+                indiceCarrusel = Math.max(0, apariencias.findIndex(x => x.archivo === aparienciaActual));
+                actualizarCarruselApariencia();
+            }
+            mostrarVista($('vista-apariencia'));
+        };
+
+        $('btn-carrusel-prev').onclick = () => { if (!aparienciaElegida) { indiceCarrusel = (indiceCarrusel - 1 + apariencias.length) % apariencias.length; actualizarCarruselApariencia(); } };
+        $('btn-carrusel-next').onclick = () => { if (!aparienciaElegida) { indiceCarrusel = (indiceCarrusel + 1) % apariencias.length; actualizarCarruselApariencia(); } };
+        $('btn-cancelar-apariencia').onclick = $('btn-volver-apariencia-fija').onclick = () => mostrarVista($('vista-wichu-friend'));
+        $('btn-guardar-apariencia').onclick = () => {
+            if (aparienciaElegida) return;
+            const sel = apariencias[indiceCarrusel];
+            aparienciaElegida = true;
+            aplicarApariencia(sel.archivo);
+            guardarProgreso();
+            mostrarVista($('vista-principal'));
+            saltarMascota(`¡Soy un ${sel.tipo}! ✨`);
+        };
+
+        // ==========================================
+        // WICHU CLOTHES
+        // ==========================================
+        const sombreroDesbloqueado = op => op.archivo === null || sombrerosComprados.includes(op.archivo);
+
+        function actualizarCarruselClothes() {
+            actualizarMonedasUI();
+            $('clothes-mensaje').textContent = '';
+            const op = sombreros[indiceClothes];
+            $('nombre-clothes-preview').textContent = op.nombre;
+            const comprado = sombreroDesbloqueado(op);
+            const equipado = sombreroActual === op.archivo;
+            const pill = $('estado-clothes-preview');
+
+            pill.textContent = op.archivo === null ? 'Gratis' : (comprado ? (equipado ? 'Equipado ✅' : 'Comprado ✅') : `${op.precio} 🪙`);
+            pill.classList.toggle('comprado', comprado);
+            $('btn-guardar-clothes').textContent = comprado ? (equipado ? 'Equipado' : 'Equipar') : `Comprar (${op.precio} 🪙)`;
+
+            const hatImg = $('img-clothes-hat-preview');
+            hatImg.src = op.archivo || '';
+            hatImg.classList.toggle('oculto', !op.archivo);
+            renderDots($('clothes-indicadores'), sombreros.length, indiceClothes);
+        }
+
+        $('btn-wichu-clothes').onclick = () => {
+            indiceClothes = Math.max(0, sombreros.findIndex(x => x.archivo === sombreroActual));
+            actualizarCarruselClothes();
+            mostrarVista($('vista-clothes'));
+        };
+        $('btn-clothes-prev').onclick = () => { indiceClothes = (indiceClothes - 1 + sombreros.length) % sombreros.length; actualizarCarruselClothes(); };
+        $('btn-clothes-next').onclick = () => { indiceClothes = (indiceClothes + 1) % sombreros.length; actualizarCarruselClothes(); };
+        $('btn-cancelar-clothes').onclick = () => mostrarVista($('vista-shop'));
+        $('btn-guardar-clothes').onclick = () => {
+            const op = sombreros[indiceClothes];
+            if (!sombreroDesbloqueado(op)) {
+                if (monedas < op.precio) {
+                    $('clothes-mensaje').textContent = `¡Te faltan ${op.precio - monedas} 🪙!`;
+                    return;
+                }
+                monedas -= op.precio;
+                sombrerosComprados.push(op.archivo);
+                actualizarMonedasUI();
+            }
+            aplicarSombrero(op.archivo);
+            guardarProgreso();
+            mostrarVista($('vista-principal'));
+            saltarMascota(op.archivo ? '¡Qué lindo accesorio! ✨' : '¡Sin accesorio! ✨');
+        };
+
+        // ==========================================
+        // WICHU MARKET
+        // ==========================================
+        function renderizarMarket() {
+            actualizarMonedasUI();
+            $('market-mensaje').textContent = '';
+            const grid = $('market-grid');
+            grid.innerHTML = '';
+            alimentosMarket.forEach((item, idx) => {
+                const desbloq = comidasDesbloqueadas.includes(idx);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'market-item' + (!desbloq ? ' bloqueado' : (monedas < item.precio ? ' sin-fondos' : ''));
+                btn.innerHTML = desbloq
+                    ? `<span class="market-emoji">${item.emoji}</span><span class="market-nombre">${item.nombre}</span><span class="market-bonus">+${item.comida}% Comida · +${item.alegria}% Alegría</span><span class="market-precio">${item.precio} 🪙</span>`
+                    : `<span class="market-emoji">🔒</span><span class="market-nombre">${item.nombre}</span><span class="market-bonus">Comprá el anterior</span><span class="market-precio">${item.precio} 🪙</span>`;
+                btn.onclick = () => comprarAlimento(item, idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function comprarAlimento(item, idx) {
+            if (!comidasDesbloqueadas.includes(idx)) {
+                $('market-mensaje').textContent = `🔒 Primero comprá ${alimentosMarket[idx - 1]?.nombre || 'el anterior'}`;
+                return;
+            }
+            if (monedas < item.precio) {
+                $('market-mensaje').textContent = `¡Te faltan ${item.precio - monedas} 🪙! Jugá para ganar monedas`;
+                return;
+            }
+            monedas -= item.precio;
+            if (idx + 1 < alimentosMarket.length && !comidasDesbloqueadas.includes(idx + 1)) {
+                comidasDesbloqueadas.push(idx + 1);
+            }
+            comida = Math.min(100, comida + item.comida);
+            alegria = Math.min(100, alegria + item.alegria);
+            ultDesgaste.c = ultDesgaste.a = Date.now();
+            actualizarMonedasUI();
+            actualizarEstadoUI();
+            mostrarVista($('vista-principal'));
+
+            const volador = $('cupcake-volador');
+            volador.textContent = item.emoji;
+            volador.classList.remove('oculto');
+            volador.classList.add('animar-comida');
+            saltarMascota(`¡Qué rico ${item.emoji}! 😋`);
+            setTimeout(() => {
+                volador.classList.add('oculto');
+                volador.classList.remove('animar-comida');
+                volador.textContent = emojiComida;
+            }, 1400);
+        }
+
+        $('btn-wichu-market').onclick = () => { renderizarMarket(); mostrarVista($('vista-market')); };
+        $('btn-volver-de-market').onclick = () => mostrarVista($('vista-shop'));
+
+        // ==========================================
+        // MENÚS Y REINICIO
+        // ==========================================
+        $('btn-wichu-friend').onclick = () => mostrarVista($('vista-wichu-friend'));
+        $('btn-volver-friend').onclick = () => mostrarVista($('vista-principal'));
+        $('btn-reiniciar').onclick = () => mostrarVista($('vista-reiniciar'));
+        $('btn-cancelar-reinicio').onclick = () => mostrarVista($('vista-principal'));
+        $('btn-confirmar-reinicio').onclick = () => {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            comida = energia = alegria = 100;
+            ultDesgaste = { c: Date.now(), a: Date.now(), e: Date.now() };
+            monedas = indiceCarrusel = indiceClothes = 0;
+            aparienciaActual = 'wichuu.png';
+            aparienciaElegida = enfermo = false;
+            sombreroActual = datosCertificado = null;
+            sombrerosComprados = [];
+            comidasDesbloqueadas = [0];
+            ultimaCuracion = Date.now();
+
+            aplicarApariencia(aparienciaActual);
+            aplicarSombrero(null);
+            aplicarNombreGuardado();
+            actualizarMonedasUI();
+            actualizarEstadoUI();
+            mostrarVista($('vista-principal'));
+            saltarMascota('¡Nueva aventura! ✨');
+        };
+
+        // ==========================================
+        // NOMBRE Y CERTIFICADO (CADA 7 DÍAS)
+        // ==========================================
+        let nombrePendiente = '';
+        $('btn-nombre').onclick = () => {
+            if (datosCertificado?.ultimoCambio) {
+                const rest = COOLDOWN_NOMBRE_MS - (Date.now() - datosCertificado.ultimoCambio);
+                if (rest > 0) {
+                    const dias = Math.floor(rest / 86400000);
+                    const horas = Math.floor((rest % 86400000) / 3600000);
+                    $('espera-nombre-actual').textContent = datosCertificado.nombreMascota;
+                    $('espera-firma-actual').textContent = datosCertificado.firmaDueno || 'Dueño/a';
+                    $('espera-tiempo-restante').textContent = `Disponible en ${dias}d ${horas}h`;
+                    return mostrarVista($('vista-nombre-espera'));
+                }
+            }
+            $('error-nombre').textContent = '';
+            $('input-nombre-mascota').value = datosCertificado?.nombreMascota || '';
+            mostrarVista($('vista-poner-nombre'));
+            setTimeout(() => $('input-nombre-mascota').focus(), 50);
+        };
+
+        $('btn-cancelar-nombre').onclick = $('btn-volver-espera').onclick = () => mostrarVista($('vista-wichu-friend'));
+        $('btn-aceptar-nombre').onclick = () => {
+            const val = $('input-nombre-mascota').value.trim();
+            if (!val) { $('error-nombre').textContent = '¡Por favor escribí un nombre!'; return $('input-nombre-mascota').focus(); }
+            nombrePendiente = val;
+            $('cert-nombre-mascota').textContent = val;
+            $('input-firma-dueno').value = '';
+            $('input-firma-dueno').disabled = $('btn-autorizar-certificado').disabled = false;
+            $('error-firma').textContent = '';
+            $('sello-autorizado').classList.add('oculto');
+            const card = $('vista-certificado').querySelector('.certificado-card');
+            card.style.animation = 'none'; card.offsetHeight; card.style.animation = '';
+            mostrarVista($('vista-certificado'));
+            setTimeout(() => $('input-firma-dueno').focus(), 100);
+        };
+
+        $('btn-cancelar-certificado').onclick = () => mostrarVista($('vista-poner-nombre'));
+        $('btn-autorizar-certificado').onclick = () => {
+            const firma = $('input-firma-dueno').value.trim();
+            if (!firma) { $('error-firma').textContent = '¡Firmá con tu nombre para autorizar!'; return $('input-firma-dueno').focus(); }
+            $('error-firma').textContent = '';
+            $('input-firma-dueno').disabled = $('btn-autorizar-certificado').disabled = true;
+            $('sello-autorizado').classList.remove('oculto');
+            datosCertificado = { nombreMascota: nombrePendiente, firmaDueno: firma, ultimoCambio: Date.now() };
+            guardarProgreso();
+            aplicarNombreGuardado();
+            setTimeout(() => {
+                mostrarVista($('vista-principal'));
+                saltarMascota(`¡Soy ${nombrePendiente}! 💖`);
+            }, 1500);
+        };
+
+        // ==========================================
+        // ESTADO, ENFERMEDAD (5H) Y HOSPITAL (30S)
+        // ==========================================
+        function verificarEnfermedad() {
+            if (!enfermo && Date.now() - ultimaCuracion >= TIEMPO_ENFERMEDAD_MS) {
+                enfermo = true;
+                guardarProgreso();
+                actualizarBurbuja();
+                if (!$('vista-hospital').classList.contains('oculto')) actualizarVistaHospital();
+            }
+        }
+
+        function actualizarEstadoUI() {
+            $('barra-comida').style.width = `${comida}%`; $('texto-comida').textContent = `${comida}%`;
+            $('barra-energia').style.width = `${energia}%`; $('texto-energia').textContent = `${energia}%`;
+            $('barra-alegria').style.width = `${alegria}%`; $('texto-alegria').textContent = `${alegria}%`;
+            verificarAvisoMinijuego();
+            actualizarBurbuja();
+            guardarProgreso();
+        }
+
+        function forzarMensaje(texto, duracion) {
+            mensajeForzado = texto;
+            actualizarBurbuja();
+            clearTimeout(timeoutMensaje);
+            timeoutMensaje = setTimeout(() => { mensajeForzado = null; actualizarBurbuja(); }, duracion);
+        }
+
+        function actualizarBurbuja() {
+            const b = $('burbuja-dialogo');
+            if (mensajeForzado) { b.textContent = mensajeForzado; return b.classList.remove('oculto'); }
+            const msgs = [];
+            if (enfermo) msgs.push('Estoy enfermito 😞');
+            if (comida <= 15) msgs.push('Tengo hambre 😔');
+            if (energia <= 15) msgs.push('Tengo sueño 😔');
+            if (alegria <= 15) msgs.push('Estoy aburrido 😔');
+            if (!msgs.length) return b.classList.add('oculto');
+            b.textContent = msgs[indiceBurbuja % msgs.length];
+            b.classList.remove('oculto');
+        }
+
+        setInterval(() => { verificarEnfermedad(); aplicarDesgaste(); indiceBurbuja++; actualizarBurbuja(); }, 2200);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                cambiarRitmoDesgaste(false);
+            } else {
+                verificarEnfermedad();
+                const c1 = aplicarDesgaste(false), c2 = cambiarRitmoDesgaste(enZonaJuegos());
+                if (c1 || c2) actualizarEstadoUI();
+                else actualizarBurbuja();
+            }
+        });
+
+        function verificarAvisoMinijuego() {
+            const av = $('aviso-minijuego');
+            if (!juegoActivo) return av.classList.add('oculto');
+            if (comida <= 15 && energia <= 15) av.textContent = `⚠️ ¡Comida (${comida}%) y Energía (${energia}%) al 15% o menos!`;
+            else if (comida <= 15) av.textContent = `⚠️ ¡Comida baja (${comida}%)! Tocá Alimentar`;
+            else if (energia <= 15) av.textContent = `⚠️ ¡Energía baja (${energia}%)! Tocá Dormir`;
+            else return av.classList.add('oculto');
+            av.classList.remove('oculto');
+        }
+
+        // Evita menús contextuales al mantener apretado en móvil
+        ['btn-alimentar', 'btn-dormir', 'btn-sanar', 'btn-izq', 'btn-der'].forEach(id => $(id).oncontextmenu = e => e.preventDefault());
+
+        // Alimentar y Dormir
+        function iniciarAlimentacion(e) {
+            if (e?.type !== 'pointerdown') e.preventDefault();
+            if (intervaloAlimentar) return;
+            if (comida >= 100) return forzarMensaje('Ya estoy llenito 😋', 2500);
+            const vol = $('cupcake-volador');
+            vol.textContent = emojiComida;
+            vol.classList.remove('oculto');
+            vol.classList.add('animar-comida');
+            intervaloAlimentar = setInterval(() => {
+                melodiaMagica();
+                comida = Math.min(100, comida + 1);
+                ultDesgaste.c = Date.now();
+                actualizarEstadoUI();
+                if (comida === 100) { saltarMascota('Ya estoy llenito 😋'); detenerAlimentacion(); }
+            }, 100);
+        }
+        function detenerAlimentacion() {
+            clearInterval(intervaloAlimentar); intervaloAlimentar = null; melodiaIdx = 0;
+            $('cupcake-volador').classList.add('oculto');
+            $('cupcake-volador').classList.remove('animar-comida');
+        }
+        ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel'].forEach((ev, i) =>
+            $('btn-alimentar').addEventListener(ev, i === 0 ? iniciarAlimentacion : detenerAlimentacion)
+        );
+
+        function iniciarDormir(e) {
+            if (e?.type !== 'pointerdown') e.preventDefault();
+            if (intervaloDormir) return;
+            if (energia >= 100) return forzarMensaje('Ya no tengo sueñito 😊', 2500);
+            intervaloDormir = setInterval(() => {
+                melodiaMagica();
+                energia = Math.min(100, energia + 1);
+                ultDesgaste.e = Date.now();
+                actualizarEstadoUI();
+                if (energia === 100) { saltarMascota('Ya no tengo sueñito 😊'); detenerDormir(); }
+            }, 100);
+        }
+        function detenerDormir() { clearInterval(intervaloDormir); intervaloDormir = null; melodiaIdx = 0; }
+        ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel'].forEach((ev, i) =>
+            $('btn-dormir').addEventListener(ev, i === 0 ? iniciarDormir : detenerDormir)
+        );
+
+        // ==========================================
+        // WICHU CITY, SCHOOL, HOSPITAL & SHOP
+        // ==========================================
+        $('btn-quiz').onclick = () => mostrarVista($('vista-wichu-city'));
+        $('btn-volver-city').onclick = () => mostrarVista($('vista-principal'));
+
+        $('btn-wichu-school').onclick = () => {
+            mostrarVista($('vista-school'));
+            $('menu-opciones-school').classList.add('oculto');
+            const w = $('mascota-school-wrapper');
+            w.classList.remove('animar-caminar-centro'); void w.offsetWidth; w.classList.add('animar-caminar-centro');
+            setTimeout(() => $('menu-opciones-school').classList.remove('oculto'), 2000);
+        };
+        $('btn-volver-de-school').onclick = () => mostrarVista($('vista-wichu-city'));
+
+        function actualizarVistaHospital() {
+            $('barra-sanacion-fill').style.width = enfermo ? '0%' : '100%';
+            $('hospital-efecto-cura').classList.add('oculto');
+            $('hospital-estado-texto').textContent = enfermo ? '🤒 Enfermito · Mantené apretado 30s' : '💖 ¡Tu mascota está sana al 100%!';
+        }
+
+        function iniciarSanacion(e) {
+            if (e?.type !== 'pointerdown') e.preventDefault();
+            if (intervaloSanar) return;
+            if (!enfermo) { $('hospital-estado-texto').textContent = '💖 ¡Tu mascota ya está sanita!'; return; }
+            inicioSanacion = Date.now();
+            $('hospital-efecto-cura').classList.remove('oculto');
+            intervaloSanar = setInterval(() => {
+                melodiaMagica();
+                const trans = Date.now() - inicioSanacion;
+                const pct = Math.min(100, Math.floor((trans / DURACION_SANACION_MS) * 100));
+                const rest = Math.max(0, Math.ceil((DURACION_SANACION_MS - trans) / 1000));
+                $('barra-sanacion-fill').style.width = `${pct}%`;
+                $('hospital-estado-texto').textContent = `Sanando... ${pct}% (${rest}s)`;
+                if (trans >= DURACION_SANACION_MS) {
+                    clearInterval(intervaloSanar); intervaloSanar = inicioSanacion = null; melodiaIdx = 0;
+                    enfermo = false;
+                    ultimaCuracion = Date.now();
+                    $('hospital-efecto-cura').classList.add('oculto');
+                    $('barra-sanacion-fill').style.width = '100%';
+                    $('hospital-estado-texto').textContent = '¡Curado al 100%! 💖';
+                    guardarProgreso();
+                    actualizarBurbuja();
+                    setTimeout(() => {
+                        mostrarVista($('vista-principal'));
+                        saltarMascota('¡Ya estoy sanito al 100%! 💖');
+                    }, 900);
+                }
+            }, 100);
+        }
+
+        function detenerSanacion() {
+            if (!intervaloSanar) return;
+            clearInterval(intervaloSanar); intervaloSanar = inicioSanacion = null; melodiaIdx = 0;
+            $('hospital-efecto-cura').classList.add('oculto');
+            if (enfermo) {
+                $('barra-sanacion-fill').style.width = '0%';
+                $('hospital-estado-texto').textContent = 'Soltaste antes · Mantené apretado 30s';
+            }
+        }
+
+        ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel'].forEach((ev, i) =>
+            $('btn-sanar').addEventListener(ev, i === 0 ? iniciarSanacion : detenerSanacion)
+        );
+        $('btn-wichu-hospital').onclick = () => { verificarEnfermedad(); actualizarVistaHospital(); mostrarVista($('vista-hospital')); };
+        $('btn-volver-de-hospital').onclick = () => { detenerSanacion(); mostrarVista($('vista-wichu-city')); };
+
+        $('btn-wichu-shop').onclick = () => mostrarVista($('vista-shop'));
+        $('btn-volver-de-shop').onclick = () => mostrarVista($('vista-wichu-city'));
+
+        // ==========================================
+        // QUIZZES (CULTURA GENERAL Y MATEMÁTICAS)
+        // ==========================================
+        let quizTipo = '', puntosQuiz = 0;
+
+        function iniciarQuiz(tipo) {
+            mostrarVista($('vista-quiz'));
+            juegoActivo = 'quiz';
+            quizTipo = tipo;
+            puntosQuiz = 0;
+            $('quiz-puntaje').textContent = 'Pts: 0';
+            actualizarMonedasUI();
+            siguientePreguntaQuiz();
+        }
+
+        function siguientePreguntaQuiz() {
+            const box = $('quiz-opciones');
+            box.innerHTML = '';
+            let correcta = '', opciones = [];
+
+            if (quizTipo === 'mate') {
+                $('quiz-titulo').textContent = '🧮 Mate';
+                const op = ['+', '-', 'x'][Math.floor(Math.random() * 3)];
+                let n1 = Math.floor(Math.random() * 10) + 1, n2 = Math.floor(Math.random() * 10) + 1;
+                if (op === '-' && n1 < n2) [n1, n2] = [n2, n1];
+                $('quiz-pregunta').textContent = `¿Cuánto es ${n1} ${op} ${n2}?`;
+                const res = op === '+' ? n1 + n2 : op === '-' ? n1 - n2 : n1 * n2;
+                correcta = String(res);
+                opciones = [correcta, String(res + 1 + Math.floor(Math.random() * 2)), String(res - 1 < 0 ? res + 3 : res - 1)];
+            } else {
+                $('quiz-titulo').textContent = '🌍 Cultura';
+                const item = preguntasCultura[Math.floor(Math.random() * preguntasCultura.length)];
+                $('quiz-pregunta').textContent = item.q;
+                correcta = item.a;
+                opciones = [item.a, ...item.falsas];
+            }
+
+            opciones.sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-opcion-juego';
+                btn.style.padding = '0.55rem';
+                btn.textContent = opt;
+                btn.onclick = () => {
+                    Array.from(box.children).forEach(b => b.disabled = true);
+                    if (opt === correcta) {
+                        puntosQuiz += 10;
+                        alegria = Math.min(100, alegria + 5);
+                        ultDesgaste.a = Date.now();
+                        ganarMonedas(5);
+                        $('quiz-puntaje').textContent = `Pts: ${puntosQuiz}`;
+                        actualizarEstadoUI();
+                        $('quiz-pregunta').textContent = '¡Correcto! +5 🪙 ✨';
+                    } else {
+                        $('quiz-pregunta').textContent = '¡Ups! Incorrecto ❌';
+                    }
+                    setTimeout(siguientePreguntaQuiz, 1400);
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        $('btn-quiz-cultura').onclick = () => iniciarQuiz('cultura');
+        $('btn-quiz-mate').onclick = () => iniciarQuiz('mate');
+        $('btn-salir-quiz').onclick = () => { juegoActivo = null; mostrarVista($('vista-school')); };
+
+        // ==========================================
+        // NAVEGACIÓN Y MINIJUEGOS
+        // ==========================================
+        function mostrarVista(vista) {
+            cancelAnimationFrame(animacionId); animacionId = null;
+            timersMemoria.forEach(clearTimeout); timersMemoria = [];
+            juegoActivo = null;
+            $('aviso-minijuego').classList.add('oculto');
+            detenerSanacion();
+            todasLasVistas.forEach(v => v.classList.add('oculto'));
+            vista.classList.remove('oculto');
+            if (cambiarRitmoDesgaste(!document.hidden && enZonaJuegos())) actualizarEstadoUI();
+            else actualizarBurbuja();
+        }
+
+        $('btn-jugar').onclick = () => mostrarVista($('menu-juegos'));
+        $('btn-volver-menu').onclick = () => mostrarVista($('vista-principal'));
+        $('btn-salir-juego').onclick = () => mostrarVista($('menu-juegos'));
+
+        // Juego 1: Memoria
+        const padsColores = document.querySelectorAll('.color-pad');
+        let secuencia = [], idxJugador = 0, ptsMemoria = 0, turnoBloqueado = true, overMemoria = false;
+
+        function iniciarMemoria() {
+            mostrarVista($('pantalla-juego'));
+            $('contenedor-fooddrop').classList.add('oculto');
+            $('contenedor-memoria').classList.remove('oculto');
+            juegoActivo = 'memoria';
+            $('juego-titulo').textContent = '🎨 Memoria';
+            secuencia = []; ptsMemoria = 0; overMemoria = false;
+            $('juego-puntaje').textContent = 'Pts: 0';
+            actualizarMonedasUI();
+            verificarAvisoMinijuego();
+            siguienteRondaMemoria();
+        }
+
+        function iluminarPad(idx, ms = 380) {
+            const pad = padsColores[idx];
+            if (!pad) return;
+            pad.classList.add('iluminado');
+            timersMemoria.push(setTimeout(() => pad.classList.remove('iluminado'), ms));
+        }
+
+        function siguienteRondaMemoria() {
+            turnoBloqueado = true; idxJugador = 0;
+            secuencia.push(Math.floor(Math.random() * 4));
+            $('memoria-estado').textContent = '👀 Observá la secuencia...';
+            secuencia.forEach((c, i) => timersMemoria.push(setTimeout(() => iluminarPad(c, 380), 550 * (i + 1))));
+            timersMemoria.push(setTimeout(() => {
+                turnoBloqueado = false;
+                $('memoria-estado').textContent = '👆 ¡Tu turno! Repetí los colores';
+            }, 550 * (secuencia.length + 1)));
+        }
+
+        padsColores.forEach(pad => pad.onclick = () => {
+            if (juegoActivo !== 'memoria') return;
+            if (overMemoria) return iniciarMemoria();
+            if (turnoBloqueado) return;
+            const col = Number(pad.dataset.color);
+            iluminarPad(col, 220);
+            if (col === secuencia[idxJugador]) {
+                if (++idxJugador === secuencia.length) {
+                    ptsMemoria += 10;
+                    $('juego-puntaje').textContent = `Pts: ${ptsMemoria}`;
+                    ganarMonedas(10);
+                    alegria = Math.min(100, alegria + 15);
+                    ultDesgaste.a = Date.now();
+                    actualizarEstadoUI();
+                    turnoBloqueado = true;
+                    $('memoria-estado').textContent = '✨ ¡Muy bien! +10 🪙';
+                    timersMemoria.push(setTimeout(siguienteRondaMemoria, 850));
+                }
+            } else {
+                overMemoria = turnoBloqueado = true;
+                $('memoria-estado').textContent = '❌ ¡Fallaste! Tocá un color para reintentar';
+            }
+        });
+
+        // Juego 2: Atrapa Cupcakes
+        const canvas = $('game-canvas'), ctx = canvas.getContext('2d');
+        const jugador = { x: 106, y: 116, w: 48, h: 42, vel: 4.2 };
+        let cupcakes = [], ptsDrop = 0, vidasDrop = 3, spawnCont = 0, overDrop = false;
+        const teclas = { izq: false, der: false };
+
+        function iniciarFoodDrop() {
+            mostrarVista($('pantalla-juego'));
+            $('contenedor-memoria').classList.add('oculto');
+            $('contenedor-fooddrop').classList.remove('oculto');
+            juegoActivo = 'fooddrop';
+            $('juego-titulo').textContent = '🧁 Cupcakes';
+            jugador.x = canvas.width / 2 - jugador.w / 2;
+            cupcakes = []; ptsDrop = 0; vidasDrop = 3; spawnCont = 0; overDrop = false;
+            teclas.izq = teclas.der = false;
+            $('juego-puntaje').textContent = 'Pts: 0';
+            actualizarMonedasUI();
+            verificarAvisoMinijuego();
+            bucleFoodDrop();
+        }
+
+        function bucleFoodDrop() {
+            if (juegoActivo !== 'fooddrop') return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = '18px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 0.55;
+            ctx.fillText('☁️', 45, 24); ctx.fillText('☁️', 215, 32); ctx.globalAlpha = 1;
+            ctx.font = '13px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('❤️'.repeat(vidasDrop), 8, 14);
+
+            if (!overDrop) {
+                if (teclas.izq) jugador.x = Math.max(0, jugador.x - jugador.vel);
+                if (teclas.der) jugador.x = Math.min(canvas.width - jugador.w, jugador.x + jugador.vel);
+                if (++spawnCont >= Math.max(32, 62 - Math.floor(ptsDrop / 25))) {
+                    cupcakes.push({ x: 18 + Math.random() * (canvas.width - 36), y: -15, vel: 1.6 + Math.min(ptsDrop / 120, 2.2) + Math.random() * 0.6 });
+                    spawnCont = 0;
+                }
+                for (let i = cupcakes.length - 1; i >= 0; i--) {
+                    const c = cupcakes[i]; c.y += c.vel;
+                    if (c.x > jugador.x - 6 && c.x < jugador.x + jugador.w + 6 && c.y > jugador.y && c.y < jugador.y + jugador.h) {
+                        ptsDrop += 10; $('juego-puntaje').textContent = `Pts: ${ptsDrop}`;
+                        ganarMonedas(3); alegria = Math.min(100, alegria + 15); ultDesgaste.a = Date.now(); actualizarEstadoUI();
+                        cupcakes.splice(i, 1);
+                    } else if (c.y > canvas.height + 12) {
+                        cupcakes.splice(i, 1);
+                        if (--vidasDrop <= 0) overDrop = true;
+                    }
+                }
+            }
+
+            ctx.font = '22px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'; ctx.textAlign = 'center';
+            cupcakes.forEach(c => ctx.fillText(emojiComida, c.x, c.y));
+
+            const petImg = $('mascota-emoji'), hatImg = $('mascota-sombrero');
+            if (petImg.complete && petImg.naturalWidth > 0) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(petImg, jugador.x, jugador.y, jugador.w, jugador.h);
+                if (sombreroActual && hatImg.complete && hatImg.naturalWidth > 0) {
+                    ctx.drawImage(hatImg, jugador.x + jugador.w / 2 - 12, jugador.y - 13, 24, 20);
+                }
+            } else {
+                ctx.font = '28px "Segoe UI Emoji", sans-serif';
+                ctx.fillText('⭐', jugador.x + jugador.w / 2, jugador.y + 22);
+            }
+
+            if (overDrop) {
+                ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#334155'; ctx.font = 'bold 15px "Segoe UI", sans-serif';
+                ctx.fillText('¡Se cayeron los cupcakes!', canvas.width / 2, canvas.height / 2 - 14);
+                ctx.fillStyle = '#64748b'; ctx.font = '12px "Segoe UI", sans-serif';
+                ctx.fillText('Tocá la pantalla para reintentar', canvas.width / 2, canvas.height / 2 + 12);
+            }
+            animacionId = requestAnimationFrame(bucleFoodDrop);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (!$('vista-apariencia').classList.contains('oculto') && !aparienciaElegida) {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); $('btn-carrusel-prev').click(); }
+                if (e.key === 'ArrowRight') { e.preventDefault(); $('btn-carrusel-next').click(); }
+                return;
+            }
+            if (!$('vista-clothes').classList.contains('oculto')) {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); $('btn-clothes-prev').click(); }
+                if (e.key === 'ArrowRight') { e.preventDefault(); $('btn-clothes-next').click(); }
+                return;
+            }
+            if (juegoActivo !== 'fooddrop') return;
+            const k = e.key.toLowerCase();
+            if (k === 'arrowleft' || k === 'a') { e.preventDefault(); teclas.izq = true; }
+            if (k === 'arrowright' || k === 'd') { e.preventDefault(); teclas.der = true; }
+        });
+        document.addEventListener('keyup', e => {
+            const k = e.key.toLowerCase();
+            if (k === 'arrowleft' || k === 'a') teclas.izq = false;
+            if (k === 'arrowright' || k === 'd') teclas.der = false;
+        });
+
+        ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel'].forEach((ev, i) => {
+            $('btn-izq').addEventListener(ev, () => teclas.izq = i === 0);
+            $('btn-der').addEventListener(ev, () => teclas.der = i === 0);
+        });
+        canvas.onclick = () => { if (juegoActivo === 'fooddrop' && overDrop) iniciarFoodDrop(); };
+        $('btn-juego-memoria').onclick = iniciarMemoria;
+        $('btn-juego-cupcakes').onclick = iniciarFoodDrop;
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        cargarProgreso();
+        aplicarApariencia(aparienciaActual);
+        aplicarSombrero(sombreroActual);
+        aplicarNombreGuardado();
+        actualizarMonedasUI();
+        actualizarEstadoUI();
+    </script>
+</body>
+</html>
